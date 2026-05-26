@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome - Library Management System</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .welcome-container {
+      width: 100%;
+      max-width: 1000px;
+      padding: 2rem;
+      animation: slideUp 0.8s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .welcome-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+      background: white;
+      border-radius: 16px;
+      padding: 3rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .welcome-left {
+      text-align: left;
+    }
+
+    .welcome-left .logo {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .welcome-left h1 {
+      font-size: 2.8rem;
+      color: #2c3e50;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .welcome-left .subtitle {
+      font-size: 1.1rem;
+      color: #667eea;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+    }
+
+    .welcome-left p {
+      font-size: 1rem;
+      color: #555;
+      line-height: 1.8;
+      margin-bottom: 1.5rem;
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary-welcome {
+      padding: 1rem 2rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary-welcome:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary-welcome {
+      padding: 1rem 2rem;
+      background: transparent;
+      color: #667eea;
+      border: 2px solid #667eea;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-secondary-welcome:hover {
+      background: #667eea;
+      color: white;
+      transform: translateY(-3px);
+    }
+
+    .welcome-right {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .feature-cards {
+      display: grid;
+      gap: 1rem;
+      width: 100%;
+    }
+
+    .feature-card {
+      background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+      padding: 1.5rem;
+      border-radius: 12px;
+      border-left: 4px solid #667eea;
+      animation: fadeIn 0.8s ease;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateX(10px);
+      background: linear-gradient(135deg, #667eea25 0%, #764ba225 100%);
+      border-left-color: #764ba2;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .feature-card:nth-child(1) {
+      animation-delay: 0.1s;
+    }
+
+    .feature-card:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .feature-card:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+
+    .feature-card h3 {
+      color: #667eea;
+      margin-bottom: 0.5rem;
+      font-size: 1rem;
+    }
+
+    .feature-card p {
+      color: #666;
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .welcome-content {
+        grid-template-columns: 1fr;
+        padding: 2rem;
+        gap: 2rem;
+      }
+
+      .welcome-left h1 {
+        font-size: 2rem;
+      }
+
+      .welcome-left .logo {
+        font-size: 3rem;
+      }
+
+      .cta-buttons {
+        flex-direction: column;
+      }
+
+      .btn-primary-welcome,
+      .btn-secondary-welcome {
+        width: 100%;
+        text-align: center;
+      }
+
+      .welcome-left {
+        text-align: center;
+      }
+
+      .welcome-right {
+        justify-content: center;
+      }
+    }
+
+    /* Floating background elements */
+    .floating-bg {
+      position: fixed;
+      border-radius: 50%;
+      opacity: 0.1;
+      z-index: -1;
+    }
+
+    .circle-1 {
+      width: 300px;
+      height: 300px;
+      background: white;
+      top: -100px;
+      right: -100px;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .circle-2 {
+      width: 200px;
+      height: 200px;
+      background: white;
+      bottom: -50px;
+      left: -50px;
+      animation: float 8s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <!-- Floating background decorations -->
+  <div class="floating-bg circle-1"></div>
+  <div class="floating-bg circle-2"></div>
+
+  <!-- Welcome Container -->
+  <div class="welcome-container">
+    <div class="welcome-content">
+      <!-- Left Section -->
+      <div class="welcome-left">
+        <div class="logo">📚</div>
+        <h1>Welcome to Library Management System</h1>
+        <p class="subtitle">Manage Your Library Efficiently</p>
+        <p>
+          Our comprehensive library management system helps you organize books, track borrowings, and manage users all in one place. Whether you're managing a small personal library or a large institutional collection, we have the tools you need.
+        </p>
+
+        <div class="cta-buttons">
+          <a href="login.html" class="btn-primary-welcome">Login</a>
+          <a href="signup.html" class="btn-secondary-welcome">Sign Up</a>
+        </div>
+      </div>
+
+      <!-- Right Section - Features -->
+      <div class="welcome-right">
+        <div class="feature-cards">
+          <div class="feature-card">
+            <h3>📖 Complete Book Management</h3>
+            <p>Add, edit, delete, and search books with powerful filtering options</p>
+          </div>
+
+          <div class="feature-card">
+            <h3>👥 Multi-User System</h3>
+            <p>Support for multiple users with secure login and individual profiles</p>
+          </div>
+
+          <div class="feature-card">
+            <h3>📊 Real-Time Analytics</h3>
+            <p>Track borrowings, returns, and get detailed statistics and reports</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    // If user is already logged in, redirect to dashboard
+    window.addEventListener('DOMContentLoaded', function() {
+      if (isUserLoggedIn()) {
+        window.location.href = 'dashboard.html';
+      }
+    });
+  </script>
+</body>
+</html>

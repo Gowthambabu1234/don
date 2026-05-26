@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Issue Book - Library Management System</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav>
+    <ul>
+      <li class="logo">📚 Library Management</li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="catalog.html">Catalog</a></li>
+      <li><a href="issue-book.html">Issue Book</a></li>
+      <li><a href="return-book.html">Return Book</a></li>
+      <li><a href="add-book.html">Add Book</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li style="margin-left: auto;">
+        <a href="#" onclick="handleLogout(event)" style="color: #e74c3c;">Logout</a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>Issue Book</h1>
+      <p>Borrow a book from the library</p>
+    </div>
+
+    <!-- Issue Book Form -->
+    <div class="card">
+      <h2>Select a Book to Borrow</h2>
+      <form id="issueBookForm">
+        <div class="form-group">
+          <label for="bookSelect">Available Books:</label>
+          <select id="bookSelect" required>
+            <option value="">Choose a book...</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Issue Book</button>
+      </form>
+    </div>
+
+    <!-- Available Books List -->
+    <div class="card" style="margin-top: 2rem;">
+      <h2>Available Books</h2>
+      <div id="availableBooksList" style="margin-top: 1rem;">
+        <!-- Books will be populated by JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 Library Management System. All rights reserved.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/auth.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    // Check authentication
+    window.addEventListener('DOMContentLoaded', function() {
+      if (!isUserLoggedIn()) {
+        window.location.href = 'login.html';
+        return;
+      }
+      loadAvailableBooks();
+    });
+
+    // Handle logout
+    function handleLogout(event) {
+      event.preventDefault();
+      if (confirm('Are you sure you want to logout?')) {
+        logoutUser();
+        showNotification('Logged out successfully!', 'success');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1000);
+      }
+    }
+
+    // Load available books into dropdown and list
+    function loadAvailableBooks() {
+      const books = getAllBooks();
+      const availableBooks = books.filter(book => book.available > 0);
+      const select = document.getElementById('bookSelect');
+      const list = document.getElementById('availableBooksList');
+
+      // Populate dropdown
+      availableBooks.forEach(book => {
+        const option = document.createElement('option');
+        option.value = book.id;
+        option.textContent = `${book.title} by ${book.author} (${book.available} available)`;
+        select.appendChild(option);
+      });
+
+      // Populate list
+      if (availableBooks.length === 0) {
+        list.innerHTML = '<p style="color: #999;">No books available for borrowing</p>';
+        return;
+      }
+
+      let html = '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">';
+      availableBooks.forEach(book => {
+        html += `
+          <div class="book-card">
+            <h3>${book.title}</h3>
+            <p><strong>Author:</strong> ${book.author}</p>
+            <p><strong>Genre:</strong> ${book.genre}</p>
+            <p><strong>Available:</strong> ${book.available}/${book.copies}</p>
+            <button onclick="selectBook(${book.id})" class="btn btn-primary" style="margin-top: 0.5rem;">Select This Book</button>
+          </div>
+        `;
+      });
+      html += '</div>';
+      list.innerHTML = html;
+    }
+
+    // Select book from list
+    function selectBook(bookId) {
+      document.getElementById('bookSelect').value = bookId;
+      document.getElementById('bookSelect').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Handle form submission
+    document.getElementById('issueBookForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const bookId = document.getElementById('bookSelect').value;
+
+      if (!bookId) {
+        showNotification('Please select a book to borrow', 'error');
+        return;
+      }
+
+      if (borrowBook(bookId)) {
+        showNotification('Book borrowed successfully!', 'success');
+        setTimeout(() => {
+          window.location.href = 'dashboard.html';
+        }, 1500);
+      } else {
+        showNotification('Failed to borrow book. Please try again.', 'error');
+      }
+    });
+  </script>
+</body>
+</html>

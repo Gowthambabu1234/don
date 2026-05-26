@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Details - Library Management System</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav>
+    <ul>
+      <li class="logo">📚 Library Management</li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="catalog.html">Catalog</a></li>
+      <li><a href="issue-book.html">Issue Book</a></li>
+      <li><a href="return-book.html">Return Book</a></li>
+      <li><a href="add-book.html">Add Book</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li style="margin-left: auto;">
+        <a href="#" onclick="handleLogout(event)" style="color: #e74c3c;">Logout</a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Back Button -->
+    <div style="margin-bottom: 1.5rem;">
+      <a href="catalog.html" class="btn" style="background-color: #7f8c8d;">← Back to Catalog</a>
+    </div>
+
+    <!-- Book Details Section -->
+    <div id="bookDetails" class="card">
+      <!-- Book details will be populated by JavaScript -->
+    </div>
+
+    <!-- Error Message -->
+    <div id="errorMessage" class="card" style="text-align: center; display: none;">
+      <h2>Book Not Found</h2>
+      <p>The requested book could not be found in the system.</p>
+      <a href="catalog.html" class="btn btn-primary">Return to Catalog</a>
+    </div>
+
+    <!-- Borrowed By Section -->
+    <div id="borrowedBySection" class="card" style="margin-top: 2rem; display: none;">
+      <h2>Borrowed By</h2>
+      <div id="borrowedByList"></div>
+    </div>
+
+    <!-- Borrowing History Section -->
+    <div class="card" style="margin-top: 2rem;">
+      <h2>Borrowing History</h2>
+      <div id="borrowingHistory"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 Library Management System. All rights reserved.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/auth.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    // Check authentication
+    window.addEventListener('DOMContentLoaded', function() {
+      if (!isUserLoggedIn()) {
+        window.location.href = 'login.html';
+        return;
+      }
+    });
+
+    // Handle logout
+    function handleLogout(event) {
+      event.preventDefault();
+      if (confirm('Are you sure you want to logout?')) {
+        logoutUser();
+        showNotification('Logged out successfully!', 'success');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1000);
+      }
+    }
+
+    // Get query parameters
+    function getQueryParam(param) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(param);
+    }
+
+    // Display book details
+    function displayBookDetails() {
+      const bookId = getQueryParam('id');
+      const book = getBookById(bookId);
+      const bookDetails = document.getElementById('bookDetails');
+      const errorMessage = document.getElementById('errorMessage');
+      const user = getCurrentUser();
+
+      if (!book) {
+        bookDetails.style.display = 'none';
+        errorMessage.style.display = 'block';
+        return;
+      }
+
+      errorMessage.style.display = 'none';
+
+      const isBorrowed = user.borrowedBooks && user.borrowedBooks.includes(book.id);
+      const actionButton = isBorrowed
+        ? `<button onclick="returnBookHandler(${book.id})" class="btn btn-danger">Return Book</button>`
+        : book.available > 0
+          ? `<button onclick="borrowBookHandler(${book.id})" class="btn btn-success">Borrow Book</button>`
+          : '<button class="btn" style="background-color: #95a5a6; cursor: not-allowed;">Not Available</button>';
+
+      bookDetails.innerHTML = `
+        <div style="display: grid; grid-template-columns: 300px 1fr; gap: 2rem; margin-bottom: 2rem;">
+          <div style="text-align: center;">
+            <div style="width: 100%; height: 400px; background: linear-gradient(135deg, #2c3e50, #3498db); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 80px; margin-bottom: 1rem;">
+              📕
+            </div>
+            ${actionButton}
+          </div>
+
+          <div>
+            <h1 style="margin-bottom: 0.5rem;">${book.title}</h1>
+            
+            <div style="background: #f9f9f9; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+              <div style="margin-bottom: 1rem;">
+                <strong>Author:</strong> ${book.author}
+              </div>
+              <div style="margin-bottom: 1rem;">
+                <strong>ISBN:</strong> ${book.isbn}
+              </div>
+              <div style="margin-bottom: 1rem;">
+                <strong>Year:</strong> ${book.year}
+              </div>
+              <div style="margin-bottom: 1rem;">
+                <strong>Genre:</strong> <span style="background: #3498db; color: white; padding: 0.25rem 0.75rem; border-radius: 4px;">${book.genre}</span>
+              </div>
+            </div>
+
+            <div style="background: #f9f9f9; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+              <h3 style="margin-bottom: 1rem;">Availability</h3>
+              <div style="margin-bottom: 1rem;">
+                <strong>Total Copies:</strong> ${book.copies}
+              </div>
+              <div style="margin-bottom: 1rem;">
+                <strong>Available:</strong> <span style="background: ${book.available > 0 ? '#27ae60' : '#e74c3c'}; color: white; padding: 0.25rem 0.75rem; border-radius: 4px;">${book.available}</span>
+              </div>
+              <div>
+                <strong>Borrowed:</strong> ${book.copies - book.available}
+              </div>
+            </div>
+
+            <div>
+              <h3 style="margin-bottom: 0.5rem;">Description</h3>
+              <p style="line-height: 1.8; color: #555;">
+                ${book.description || 'No description available for this book.'}
+              </p>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+              <a href="add-book.html?id=${book.id}" class="btn btn-primary">Edit Book</a>
+              <a href="catalog.html" class="btn" style="background-color: #7f8c8d;">Back to Catalog</a>
+            </div>
+          </div>
+        </div>
+      `;
+
+      displayBorrowingHistory(book.id);
+    }
+
+    // Display borrowing history
+    function displayBorrowingHistory(bookId) {
+      const transactions = getTransactions();
+      const bookTransactions = transactions.filter(t => t.bookTitle === getBookById(bookId).title);
+      const historyContainer = document.getElementById('borrowingHistory');
+
+      if (bookTransactions.length === 0) {
+        historyContainer.innerHTML = '<p style="color: #999;">No borrowing history for this book.</p>';
+        return;
+      }
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      bookTransactions.reverse().forEach(tx => {
+        const typeBadge = tx.type === 'borrow'
+          ? '<span style="background: #e74c3c; color: white; padding: 0.25rem 0.5rem; border-radius: 4px;">Borrowed</span>'
+          : '<span style="background: #27ae60; color: white; padding: 0.25rem 0.5rem; border-radius: 4px;">Returned</span>';
+
+        html += `<tr><td>${tx.date}</td><td>${typeBadge}</td></tr>`;
+      });
+
+      html += `
+          </tbody>
+        </table>
+      `;
+
+      historyContainer.innerHTML = html;
+    }
+
+    // Borrow book handler
+    function borrowBookHandler(bookId) {
+      if (borrowBook(bookId)) {
+        showNotification('Book borrowed successfully!', 'success');
+        displayBookDetails();
+      } else {
+        showNotification('Unable to borrow this book', 'error');
+      }
+    }
+
+    // Return book handler
+    function returnBookHandler(bookId) {
+      if (returnBook(bookId)) {
+        showNotification('Book returned successfully!', 'success');
+        displayBookDetails();
+      } else {
+        showNotification('Unable to return this book', 'error');
+      }
+    }
+
+    // Initialize page
+    displayBookDetails();
+  </script>
+</body>
+</html>

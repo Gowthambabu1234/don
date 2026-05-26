@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add/Edit Book - Library Management System</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav>
+    <ul>
+      <li class="logo">📚 Library Management</li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="catalog.html">Catalog</a></li>
+      <li><a href="issue-book.html">Issue Book</a></li>
+      <li><a href="return-book.html">Return Book</a></li>
+      <li><a href="add-book.html">Add Book</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li style="margin-left: auto;">
+        <a href="#" onclick="handleLogout(event)" style="color: #e74c3c;">Logout</a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1 id="pageTitle">Add New Book</h1>
+      <p id="pageSubtitle">Add a new book to the library catalog</p>
+    </div>
+
+    <!-- Form -->
+    <div class="form-container">
+      <form id="bookForm">
+        <div class="form-group">
+          <label for="title">Book Title *</label>
+          <input type="text" id="title" required placeholder="Enter book title">
+        </div>
+
+        <div class="form-group">
+          <label for="author">Author *</label>
+          <input type="text" id="author" required placeholder="Enter author name">
+        </div>
+
+        <div class="form-group">
+          <label for="isbn">ISBN *</label>
+          <input type="text" id="isbn" required placeholder="e.g., 978-0743273565">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div class="form-group">
+            <label for="year">Publication Year *</label>
+            <input type="number" id="year" required placeholder="e.g., 2023" min="1900" max="2100">
+          </div>
+
+          <div class="form-group">
+            <label for="genre">Genre *</label>
+            <input type="text" id="genre" required placeholder="e.g., Fiction, Science Fiction">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="copies">Number of Copies *</label>
+          <input type="number" id="copies" required placeholder="e.g., 5" min="1">
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" placeholder="Enter book description..."></textarea>
+        </div>
+
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          <button type="submit" class="btn btn-success">Save Book</button>
+          <button type="reset" class="btn" style="background-color: #95a5a6;">Clear Form</button>
+          <a href="catalog.html" class="btn" style="background-color: #7f8c8d; text-decoration: none;">Cancel</a>
+          <button type="button" id="deleteBtn" class="btn btn-danger" style="display: none;">Delete Book</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Books List Section -->
+    <div class="card" style="margin-top: 3rem;">
+      <h2>All Books in System</h2>
+      <div id="booksList" style="margin-top: 1rem;">
+        <!-- Books will be populated by JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 Library Management System. All rights reserved.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/auth.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    // Check authentication
+    window.addEventListener('DOMContentLoaded', function() {
+      if (!isUserLoggedIn()) {
+        window.location.href = 'login.html';
+        return;
+      }
+    });
+
+    // Handle logout
+    function handleLogout(event) {
+      event.preventDefault();
+      if (confirm('Are you sure you want to logout?')) {
+        logoutUser();
+        showNotification('Logged out successfully!', 'success');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1000);
+      }
+    }
+
+    let editingBookId = null;
+
+    // Get query parameters
+    function getQueryParam(param) {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(param);
+    }
+
+    // Load book for editing
+    function loadBookForEdit() {
+      const bookId = getQueryParam('id');
+      if (bookId) {
+        const book = getBookById(bookId);
+        if (book) {
+          editingBookId = book.id;
+          document.getElementById('pageTitle').textContent = 'Edit Book';
+          document.getElementById('pageSubtitle').textContent = 'Update book information';
+          document.getElementById('title').value = book.title;
+          document.getElementById('author').value = book.author;
+          document.getElementById('isbn').value = book.isbn;
+          document.getElementById('year').value = book.year;
+          document.getElementById('genre').value = book.genre;
+          document.getElementById('copies').value = book.copies;
+          document.getElementById('description').value = book.description || '';
+          document.getElementById('deleteBtn').style.display = 'inline-block';
+        }
+      }
+    }
+
+    // Handle form submission
+    document.getElementById('bookForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const bookData = {
+        title: document.getElementById('title').value.trim(),
+        author: document.getElementById('author').value.trim(),
+        isbn: document.getElementById('isbn').value.trim(),
+        year: parseInt(document.getElementById('year').value),
+        genre: document.getElementById('genre').value.trim(),
+        copies: parseInt(document.getElementById('copies').value),
+        description: document.getElementById('description').value.trim()
+      };
+
+      // Validate required fields
+      if (!bookData.title || !bookData.author || !bookData.isbn || !bookData.year || !bookData.genre || !bookData.copies) {
+        showNotification('Please fill in all required fields', 'error');
+        return;
+      }
+
+      try {
+        if (editingBookId) {
+          // Update existing book
+          updateBook(editingBookId, bookData);
+          showNotification('Book updated successfully!', 'success');
+        } else {
+          // Add new book
+          addBook(bookData);
+          showNotification('Book added successfully!', 'success');
+          document.getElementById('bookForm').reset();
+        }
+
+        // Refresh books list
+        displayBooksList();
+        setTimeout(() => {
+          window.location.href = 'catalog.html';
+        }, 1500);
+      } catch (error) {
+        showNotification('Error saving book: ' + error.message, 'error');
+      }
+    });
+
+    // Handle delete
+    document.getElementById('deleteBtn').addEventListener('click', function() {
+      if (confirm('Are you sure you want to delete this book?')) {
+        deleteBook(editingBookId);
+        showNotification('Book deleted successfully!', 'success');
+        setTimeout(() => {
+          window.location.href = 'catalog.html';
+        }, 1500);
+      }
+    });
+
+    // Display all books
+    function displayBooksList() {
+      const books = getAllBooks();
+      const booksList = document.getElementById('booksList');
+
+      if (books.length === 0) {
+        booksList.innerHTML = '<p style="color: #999;">No books in the system yet.</p>';
+        return;
+      }
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Author</th>
+              <th>Genre</th>
+              <th>Copies</th>
+              <th>Available</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      books.forEach(book => {
+        html += `
+          <tr>
+            <td><strong>${book.title}</strong></td>
+            <td>${book.author}</td>
+            <td>${book.genre}</td>
+            <td>${book.copies}</td>
+            <td><span style="background: ${book.available > 0 ? '#27ae60' : '#e74c3c'}; color: white; padding: 0.25rem 0.75rem; border-radius: 4px;">${book.available}</span></td>
+            <td>
+              <a href="add-book.html?id=${book.id}" class="btn btn-small btn-primary">Edit</a>
+              <a href="book-details.html?id=${book.id}" class="btn btn-small" style="background-color: #9b59b6;">View</a>
+            </td>
+          </tr>
+        `;
+      });
+
+      html += `
+          </tbody>
+        </table>
+      `;
+
+      booksList.innerHTML = html;
+    }
+
+    // Initialize page
+    loadBookForEdit();
+    displayBooksList();
+  </script>
+</body>
+</html>

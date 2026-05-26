@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Catalog - Library Management System</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav>
+    <ul>
+      <li class="logo">📚 Library Management</li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="catalog.html">Catalog</a></li>
+      <li><a href="issue-book.html">Issue Book</a></li>
+      <li><a href="return-book.html">Return Book</a></li>
+      <li><a href="add-book.html">Add Book</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li style="margin-left: auto;">
+        <a href="#" onclick="handleLogout(event)" style="color: #e74c3c;">Logout</a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>Book Catalog</h1>
+      <p>Browse and manage all books in the library</p>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="card" style="margin-bottom: 2rem;">
+      <h2>Search & Filter</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+        <div class="form-group">
+          <label for="searchInput">Search Books</label>
+          <input 
+            type="text" 
+            id="searchInput" 
+            placeholder="Title, Author, ISBN, or Genre..." 
+            style="margin: 0;"
+          >
+        </div>
+        <div class="form-group">
+          <label for="genreFilter">Filter by Genre</label>
+          <select id="genreFilter" style="margin: 0;">
+            <option value="">All Genres</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="availabilityFilter">Availability</label>
+          <select id="availabilityFilter" style="margin: 0;">
+            <option value="">All Books</option>
+            <option value="available">Available Only</option>
+            <option value="borrowed">Borrowed</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Books Grid -->
+    <div id="booksGrid" class="grid">
+      <!-- Books will be populated by JavaScript -->
+    </div>
+
+    <!-- No Books Message -->
+    <div id="noBooks" class="card" style="text-align: center; display: none;">
+      <h3>No books found</h3>
+      <p>Try adjusting your search or filters</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 Library Management System. All rights reserved.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/auth.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    // Check authentication
+    window.addEventListener('DOMContentLoaded', function() {
+      if (!isUserLoggedIn()) {
+        window.location.href = 'login.html';
+        return;
+      }
+    });
+
+    // Handle logout
+    function handleLogout(event) {
+      event.preventDefault();
+      if (confirm('Are you sure you want to logout?')) {
+        logoutUser();
+        showNotification('Logged out successfully!', 'success');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1000);
+      }
+    }
+
+    let currentFilter = {
+      search: '',
+      genre: '',
+      availability: ''
+    };
+
+    // Display books
+    function displayBooks(books) {
+      const grid = document.getElementById('booksGrid');
+      const noBooks = document.getElementById('noBooks');
+
+      if (books.length === 0) {
+        grid.innerHTML = '';
+        noBooks.style.display = 'block';
+        return;
+      }
+
+      noBooks.style.display = 'none';
+      grid.innerHTML = books.map(book => `
+        <div class="book-card" onclick="viewBook(${book.id})">
+          <div class="book-card-img">📕</div>
+          <div class="book-card-content">
+            <h3>${book.title}</h3>
+            <p><strong>Author:</strong> ${book.author}</p>
+            <p><strong>Genre:</strong> ${book.genre}</p>
+            <p><strong>Year:</strong> ${book.year}</p>
+            <p><strong>Available:</strong> <span style="color: ${book.available > 0 ? '#27ae60' : '#e74c3c'};">${book.available}/${book.copies}</span></p>
+            <div class="book-card-footer">
+              <a href="book-details.html?id=${book.id}" class="btn btn-small btn-primary">View Details</a>
+              ${book.available > 0 ? `<button onclick="borrowBook(${book.id}, event)" class="btn btn-small btn-success">Borrow</button>` : '<button class="btn btn-small" style="background-color: #95a5a6; cursor: not-allowed;">Not Available</button>'}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Load genres
+    function loadGenres() {
+      const genres = getGenres();
+      const select = document.getElementById('genreFilter');
+      genres.forEach(genre => {
+        const option = document.createElement('option');
+        option.value = genre;
+        option.textContent = genre;
+        select.appendChild(option);
+      });
+    }
+
+    // Apply filters
+    function applyFilters() {
+      let books = searchBooks(currentFilter.search);
+
+      if (currentFilter.genre) {
+        books = books.filter(b => b.genre === currentFilter.genre);
+      }
+
+      if (currentFilter.availability === 'available') {
+        books = books.filter(b => b.available > 0);
+      } else if (currentFilter.availability === 'borrowed') {
+        books = books.filter(b => b.available < b.copies);
+      }
+
+      displayBooks(books);
+    }
+
+    // Event Listeners
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      currentFilter.search = e.target.value;
+      applyFilters();
+    });
+
+    document.getElementById('genreFilter').addEventListener('change', (e) => {
+      currentFilter.genre = e.target.value;
+      applyFilters();
+    });
+
+    document.getElementById('availabilityFilter').addEventListener('change', (e) => {
+      currentFilter.availability = e.target.value;
+      applyFilters();
+    });
+
+    // View book details
+    function viewBook(bookId) {
+      window.location.href = `book-details.html?id=${bookId}`;
+    }
+
+    // Borrow book
+    function borrowBook(bookId, event) {
+      event.stopPropagation();
+      if (borrowBook(bookId)) {
+        showNotification('Book borrowed successfully!', 'success');
+        applyFilters();
+      } else {
+        showNotification('Unable to borrow this book', 'error');
+      }
+    }
+
+    // Initialize page
+    loadGenres();
+    applyFilters();
+  </script>
+</body>
+</html>

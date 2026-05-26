@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Library Management System</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav>
+    <ul>
+      <li class="logo">📚 Library Management</li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="catalog.html">Catalog</a></li>
+      <li><a href="issue-book.html">Issue Book</a></li>
+      <li><a href="return-book.html">Return Book</a></li>
+      <li><a href="add-book.html">Add Book</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li style="margin-left: auto;">
+        <a href="#" onclick="handleLogout(event)" style="color: #e74c3c;">Logout</a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>Welcome to Library Management System</h1>
+      <p>Manage your library efficiently with our comprehensive system</p>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="stats" id="statistics">
+      <!-- Stats will be populated by JavaScript -->
+    </div>
+
+    <!-- Quick Links Section -->
+    <div class="card">
+      <h2>Quick Actions</h2>
+      <p>Get started with our library management system:</p>
+      <div style="margin-top: 1.5rem;">
+        <a href="catalog.html" class="btn btn-primary">Browse Catalog</a>
+        <a href="add-book.html" class="btn btn-success">Add New Book</a>
+        <a href="profile.html" class="btn btn-secondary">View Profile</a>
+      </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="card" style="margin-top: 2rem;">
+      <h2>System Features</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+        <div>
+          <h3>📖 Book Management</h3>
+          <p>Add, edit, and delete books from your library catalog with ease.</p>
+        </div>
+        <div>
+          <h3>🔍 Search & Filter</h3>
+          <p>Find books by title, author, ISBN, or genre quickly and efficiently.</p>
+        </div>
+        <div>
+          <h3>👤 User Profiles</h3>
+          <p>Manage user accounts and track borrowed books in one place.</p>
+        </div>
+        <div>
+          <h3>📊 Analytics</h3>
+          <p>View statistics about books, copies, and transactions in real-time.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity Section -->
+    <div class="card" style="margin-top: 2rem;">
+      <h2>Recent Activity</h2>
+      <div id="recentActivity" style="margin-top: 1rem;">
+        <!-- Recent activity will be populated by JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 Library Management System. All rights reserved.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/auth.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    // Check authentication
+    window.addEventListener('DOMContentLoaded', function() {
+      if (!isUserLoggedIn()) {
+        window.location.href = 'login.html';
+        return;
+      }
+    });
+
+    // Handle logout
+    function handleLogout(event) {
+      event.preventDefault();
+      if (confirm('Are you sure you want to logout?')) {
+        logoutUser();
+        showNotification('Logged out successfully!', 'success');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1000);
+      }
+    }
+
+    // Display statistics on home page
+    function displayStatistics() {
+      const stats = getStatistics();
+      const statsContainer = document.getElementById('statistics');
+
+      statsContainer.innerHTML = `
+        <div class="stat-card">
+          <h3>${stats.totalBooks}</h3>
+          <p>Total Books</p>
+        </div>
+        <div class="stat-card">
+          <h3>${stats.totalCopies}</h3>
+          <p>Total Copies</p>
+        </div>
+        <div class="stat-card">
+          <h3>${stats.availableCopies}</h3>
+          <p>Available Copies</p>
+        </div>
+        <div class="stat-card">
+          <h3>${stats.borrowedBooks}</h3>
+          <p>Books Borrowed</p>
+        </div>
+        <div class="stat-card">
+          <h3>${stats.userBorrowedCount}</h3>
+          <p>Your Borrowed Books</p>
+        </div>
+      `;
+    }
+
+    // Display recent activities
+    function displayRecentActivity() {
+      const transactions = getTransactions();
+      const activityContainer = document.getElementById('recentActivity');
+
+      if (transactions.length === 0) {
+        activityContainer.innerHTML = '<p style="color: #999;">No recent activity</p>';
+        return;
+      }
+
+      const recentTx = transactions.slice(-5).reverse();
+      let html = '<table><thead><tr><th>Date</th><th>Type</th><th>Book</th></tr></thead><tbody>';
+
+      recentTx.forEach(tx => {
+        const typeBadge = tx.type === 'borrow' 
+          ? '<span style="background: #e74c3c; color: white; padding: 0.25rem 0.5rem; border-radius: 4px;">Borrowed</span>'
+          : '<span style="background: #27ae60; color: white; padding: 0.25rem 0.5rem; border-radius: 4px;">Returned</span>';
+
+        html += `<tr><td>${tx.date}</td><td>${typeBadge}</td><td>${tx.bookTitle}</td></tr>`;
+      });
+
+      html += '</tbody></table>';
+      activityContainer.innerHTML = html;
+    }
+
+    // Initialize page
+    displayStatistics();
+    displayRecentActivity();
+  </script>
+</body>
+</html>

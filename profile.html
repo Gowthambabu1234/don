@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Profile - Library Management System</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav>
+    <ul>
+      <li class="logo">📚 Library Management</li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="catalog.html">Catalog</a></li>
+      <li><a href="issue-book.html">Issue Book</a></li>
+      <li><a href="return-book.html">Return Book</a></li>
+      <li><a href="add-book.html">Add Book</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li style="margin-left: auto;">
+        <a href="#" onclick="handleLogout(event)" style="color: #e74c3c;">Logout</a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>User Profile</h1>
+      <p>Manage your library account and borrowing information</p>
+    </div>
+
+    <!-- Profile Section -->
+    <div class="card">
+      <h2>Personal Information</h2>
+      <div id="profileInfo" style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <!-- Profile info will be populated by JavaScript -->
+      </div>
+
+      <div style="margin-top: 1.5rem;">
+        <button class="btn btn-primary" onclick="toggleEditProfile()">Edit Profile</button>
+      </div>
+    </div>
+
+    <!-- Edit Profile Form -->
+    <div id="editProfileForm" class="form-container" style="margin-top: 2rem; display: none;">
+      <h2>Edit Profile</h2>
+      <form id="profileForm">
+        <div class="form-group">
+          <label for="userName">Name</label>
+          <input type="text" id="userName" required>
+        </div>
+
+        <div class="form-group">
+          <label for="userEmail">Email</label>
+          <input type="email" id="userEmail" required>
+        </div>
+
+        <div class="form-group">
+          <label for="userPhone">Phone</label>
+          <input type="text" id="userPhone">
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+          <button type="submit" class="btn btn-success">Save Changes</button>
+          <button type="button" class="btn" style="background-color: #95a5a6;" onclick="toggleEditProfile()">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Borrowed Books Section -->
+    <div class="card" style="margin-top: 2rem;">
+      <h2>My Borrowed Books</h2>
+      <div id="borrowedBooks">
+        <!-- Borrowed books will be populated by JavaScript -->
+      </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="stats" style="margin-top: 2rem;">
+      <div class="stat-card">
+        <h3 id="borrowedCount">0</h3>
+        <p>Books Borrowed</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="memberSince">N/A</h3>
+        <p>Member Since</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="totalTransactions">0</h3>
+        <p>Total Transactions</p>
+      </div>
+    </div>
+
+    <!-- Transaction History Section -->
+    <div class="card" style="margin-top: 2rem;">
+      <h2>Transaction History</h2>
+      <div id="transactionHistory">
+        <!-- Transaction history will be populated by JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 Library Management System. All rights reserved.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/auth.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    // Check authentication
+    window.addEventListener('DOMContentLoaded', function() {
+      if (!isUserLoggedIn()) {
+        window.location.href = 'login.html';
+        return;
+      }
+    });
+
+    // Handle logout
+    function handleLogout(event) {
+      event.preventDefault();
+      if (confirm('Are you sure you want to logout?')) {
+        logoutUser();
+        showNotification('Logged out successfully!', 'success');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1000);
+      }
+    }
+
+    // Toggle edit profile form
+    function toggleEditProfile() {
+      const form = document.getElementById('editProfileForm');
+      form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // Display profile information
+    function displayProfile() {
+      const user = getCurrentUser();
+      const profileInfo = document.getElementById('profileInfo');
+
+      profileInfo.innerHTML = `
+        <div>
+          <strong style="color: #999;">Name</strong>
+          <p style="font-size: 1.2rem; color: #2c3e50;">${user.name}</p>
+        </div>
+        <div>
+          <strong style="color: #999;">Email</strong>
+          <p style="font-size: 1.2rem; color: #2c3e50;">${user.email}</p>
+        </div>
+        <div>
+          <strong style="color: #999;">Phone</strong>
+          <p style="font-size: 1.2rem; color: #2c3e50;">${user.phone}</p>
+        </div>
+        <div>
+          <strong style="color: #999;">Member Since</strong>
+          <p style="font-size: 1.2rem; color: #2c3e50;">${user.joinDate}</p>
+        </div>
+      `;
+
+      // Set form values
+      document.getElementById('userName').value = user.name;
+      document.getElementById('userEmail').value = user.email;
+      document.getElementById('userPhone').value = user.phone || '';
+    }
+
+    // Display borrowed books
+    function displayBorrowedBooks() {
+      const user = getCurrentUser();
+      const borrowedBooksContainer = document.getElementById('borrowedBooks');
+
+      if (!user.borrowedBooks || user.borrowedBooks.length === 0) {
+        borrowedBooksContainer.innerHTML = '<p style="color: #999;">You haven\'t borrowed any books yet.</p>';
+        return;
+      }
+
+      let html = `
+        <div class="grid" style="margin-top: 1rem;">
+      `;
+
+      user.borrowedBooks.forEach(bookId => {
+        const book = getBookById(bookId);
+        if (book) {
+          html += `
+            <div class="book-card">
+              <div class="book-card-img">📕</div>
+              <div class="book-card-content">
+                <h3>${book.title}</h3>
+                <p><strong>${book.author}</strong></p>
+                <p>Genre: ${book.genre}</p>
+                <div class="book-card-footer">
+                  <a href="book-details.html?id=${book.id}" class="btn btn-small btn-primary">View Details</a>
+                  <button onclick="returnBorrowedBook(${book.id})" class="btn btn-small btn-danger">Return</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      html += '</div>';
+      borrowedBooksContainer.innerHTML = html;
+    }
+
+    // Return borrowed book
+    function returnBorrowedBook(bookId) {
+      if (returnBook(bookId)) {
+        showNotification('Book returned successfully!', 'success');
+        displayBorrowedBooks();
+        updateStatistics();
+      } else {
+        showNotification('Error returning book', 'error');
+      }
+    }
+
+    // Display transaction history
+    function displayTransactionHistory() {
+      const transactions = getTransactions();
+      const historyContainer = document.getElementById('transactionHistory');
+
+      if (transactions.length === 0) {
+        historyContainer.innerHTML = '<p style="color: #999;">No transactions yet.</p>';
+        return;
+      }
+
+      let html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Action</th>
+              <th>Book Title</th>
+            </tr>
+          </thead>
+          <tbody>
+      `;
+
+      transactions.slice().reverse().forEach(tx => {
+        const typeBadge = tx.type === 'borrow'
+          ? '<span style="background: #e74c3c; color: white; padding: 0.25rem 0.5rem; border-radius: 4px;">Borrowed</span>'
+          : '<span style="background: #27ae60; color: white; padding: 0.25rem 0.5rem; border-radius: 4px;">Returned</span>';
+
+        html += `
+          <tr>
+            <td>${tx.date}</td>
+            <td>${typeBadge}</td>
+            <td>${tx.bookTitle}</td>
+          </tr>
+        `;
+      });
+
+      html += `
+          </tbody>
+        </table>
+      `;
+
+      historyContainer.innerHTML = html;
+    }
+
+    // Update statistics
+    function updateStatistics() {
+      const user = getCurrentUser();
+      const transactions = getTransactions();
+
+      document.getElementById('borrowedCount').textContent = user.borrowedBooks ? user.borrowedBooks.length : 0;
+      document.getElementById('memberSince').textContent = user.joinDate;
+      document.getElementById('totalTransactions').textContent = transactions.length;
+    }
+
+    // Handle profile form submission
+    document.getElementById('profileForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const user = getCurrentUser();
+      user.name = document.getElementById('userName').value.trim();
+      user.email = document.getElementById('userEmail').value.trim();
+      user.phone = document.getElementById('userPhone').value.trim();
+
+      updateUser(user);
+      showNotification('Profile updated successfully!', 'success');
+      toggleEditProfile();
+      displayProfile();
+    });
+
+    // Initialize page
+    displayProfile();
+    displayBorrowedBooks();
+    displayTransactionHistory();
+    updateStatistics();
+  </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Login</title>
+</head>
+<body>
+  <h1>Login Test</h1>
+  <div id="output"></div>
+
+  <script src="js/auth.js"></script>
+  <script>
+    // Test the login functionality
+    window.addEventListener('DOMContentLoaded', function() {
+      const output = document.getElementById('output');
+
+      // Initialize
+      initializeAuth();
+
+      // Test login with default user
+      const result = loginUser('john@example.com', 'password123');
+
+      output.innerHTML = `
+        <h2>Login Test Result:</h2>
+        <p>Success: ${result.success}</p>
+        <p>Message: ${result.message}</p>
+        <p>Is Logged In: ${isUserLoggedIn()}</p>
+        <p>Current User: ${JSON.stringify(getLoggedInUser(), null, 2)}</p>
+      `;
+
+      if (result.success) {
+        output.innerHTML += '<p style="color: green;">✅ Login works correctly!</p>';
+      } else {
+        output.innerHTML += '<p style="color: red;">❌ Login failed!</p>';
+      }
+    });
+  </script>
+</body>
+</html>

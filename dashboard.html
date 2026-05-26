@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Library Management System</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav>
+    <ul>
+      <li class="logo">📚 Library Management</li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="catalog.html">Catalog</a></li>
+      <li><a href="issue-book.html">Issue Book</a></li>
+      <li><a href="return-book.html">Return Book</a></li>
+      <li><a href="add-book.html">Add Book</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li style="margin-left: auto;">
+        <a href="#" onclick="handleLogout(event)" style="color: #e74c3c;">Logout</a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Welcome Section -->
+    <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 12px;">
+      <h1 style="color: white; margin: 0 0 1rem 0;" id="welcomeMessage">Welcome back!</h1>
+      <p style="color: rgba(255,255,255,0.9); font-size: 1.1rem; margin: 0;">
+        Manage your library efficiently with our comprehensive system. Browse books, track borrowings, and explore your library dashboard.
+      </p>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats" style="margin-top: 2rem;">
+      <div class="stat-card">
+        <h3 id="totalBooks">0</h3>
+        <p>📚 Total Books</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="availableBooks">0</h3>
+        <p>✅ Available</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="borrowedBooks">0</h3>
+        <p>📖 Your Borrowed</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="totalGenres">0</h3>
+        <p>🏷️ Genres</p>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card" style="margin-top: 2rem;">
+      <h2>Quick Actions</h2>
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1.5rem;">
+        <div style="text-align: center; padding: 1.5rem; background: #f9f9f9; border-radius: 8px;">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">📖</div>
+          <h3 style="margin: 0 0 0.5rem 0;">Browse Catalog</h3>
+          <p style="color: #666; margin: 0 0 1rem 0;">Explore all available books in our library</p>
+          <a href="catalog.html" class="btn btn-primary">View Catalog</a>
+        </div>
+
+        <div style="text-align: center; padding: 1.5rem; background: #f9f9f9; border-radius: 8px;">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">📚</div>
+          <h3 style="margin: 0 0 0.5rem 0;">Issue Book</h3>
+          <p style="color: #666; margin: 0 0 1rem 0;">Borrow a book from the library</p>
+          <a href="issue-book.html" class="btn btn-primary">Issue Book</a>
+        </div>
+
+        <div style="text-align: center; padding: 1.5rem; background: #f9f9f9; border-radius: 8px;">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">↩️</div>
+          <h3 style="margin: 0 0 0.5rem 0;">Return Book</h3>
+          <p style="color: #666; margin: 0 0 1rem 0;">Return a borrowed book</p>
+          <a href="return-book.html" class="btn btn-success">Return Book</a>
+        </div>
+
+        <div style="text-align: center; padding: 1.5rem; background: #f9f9f9; border-radius: 8px;">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">➕</div>
+          <h3 style="margin: 0 0 0.5rem 0;">Add New Book</h3>
+          <p style="color: #666; margin: 0 0 1rem 0;">Add a new book to the library collection</p>
+          <a href="add-book.html" class="btn btn-success">Add Book</a>
+        </div>
+
+        <div style="text-align: center; padding: 1.5rem; background: #f9f9f9; border-radius: 8px;">
+          <div style="font-size: 2.5rem; margin-bottom: 1rem;">👤</div>
+          <h3 style="margin: 0 0 0.5rem 0;">My Profile</h3>
+          <p style="color: #666; margin: 0 0 1rem 0;">View and manage your account settings</p>
+          <a href="profile.html" class="btn btn-primary">Go to Profile</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="card" style="margin-top: 2rem;">
+      <h2>Recent Activity</h2>
+      <div id="recentActivity" style="margin-top: 1rem;">
+        <!-- Activity will be populated by JavaScript -->
+      </div>
+    </div>
+
+    <!-- Featured Books -->
+    <div class="card" style="margin-top: 2rem;">
+      <h2>New & Featured Books</h2>
+      <div id="featuredBooks" class="grid" style="margin-top: 1.5rem;">
+        <!-- Featured books will be populated by JavaScript -->
+      </div>
+    </div>
+
+    <!-- System Features -->
+    <div class="card" style="margin-top: 2rem; margin-bottom: 2rem;">
+      <h2>System Features</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+        <div>
+          <h3 style="color: #667eea;">📚 Book Management</h3>
+          <p>Add, edit, delete, and manage books from your library catalog with ease.</p>
+        </div>
+        <div>
+          <h3 style="color: #667eea;">🔍 Search & Filter</h3>
+          <p>Find books by title, author, ISBN, or genre quickly and efficiently.</p>
+        </div>
+        <div>
+          <h3 style="color: #667eea;">👤 User Management</h3>
+          <p>Multi-user support with individual profiles and borrowing tracking.</p>
+        </div>
+        <div>
+          <h3 style="color: #667eea;">📊 Analytics</h3>
+          <p>View real-time statistics about books, copies, and transactions.</p>
+        </div>
+        <div>
+          <h3 style="color: #667eea;">🛡️ Secure Login</h3>
+          <p>Create accounts and log in securely to manage your borrowings.</p>
+        </div>
+        <div>
+          <h3 style="color: #667eea;">📱 Responsive Design</h3>
+          <p>Access the system from any device with our responsive interface.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 Library Management System. All rights reserved.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/auth.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    // Check if user is logged in
+    window.addEventListener('DOMContentLoaded', function() {
+      if (!isUserLoggedIn()) {
+        window.location.href = 'login.html';
+        return;
+      }
+    });
+
+    // Handle logout
+    function handleLogout(event) {
+      event.preventDefault();
+      if (confirm('Are you sure you want to logout?')) {
+        logoutUser();
+        showNotification('Logged out successfully!', 'success');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1000);
+      }
+    }
+
+    // Display welcome message
+    function displayWelcome() {
+      const user = getLoggedInUser();
+      if (user) {
+        document.getElementById('welcomeMessage').textContent = `Welcome back, ${user.name}!`;
+      }
+    }
+
+    // Display statistics
+    function displayStatistics() {
+      const stats = getStatistics();
+      const genres = getGenres();
+
+      document.getElementById('totalBooks').textContent = stats.totalBooks;
+      document.getElementById('availableBooks').textContent = stats.availableCopies;
+      document.getElementById('borrowedBooks').textContent = stats.userBorrowedCount;
+      document.getElementById('totalGenres').textContent = genres.length;
+    }
+
+    // Display recent activity
+    function displayRecentActivity() {
+      const transactions = getTransactions();
+      const activityContainer = document.getElementById('recentActivity');
+
+      if (transactions.length === 0) {
+        activityContainer.innerHTML = '<p style="color: #999; text-align: center;">No recent activity</p>';
+        return;
+      }
+
+      const recentTx = transactions.slice(-6).reverse();
+      let html = '<div style="overflow-x: auto;"><table><thead><tr><th>Date & Time</th><th>Action</th><th>Book Title</th></tr></thead><tbody>';
+
+      recentTx.forEach(tx => {
+        const typeBadge = tx.type === 'borrow'
+          ? '<span style="background: #e74c3c; color: white; padding: 0.25rem 0.75rem; border-radius: 4px; font-weight: 600;">Borrowed</span>'
+          : '<span style="background: #27ae60; color: white; padding: 0.25rem 0.75rem; border-radius: 4px; font-weight: 600;">Returned</span>';
+
+        html += `<tr><td>${tx.date}</td><td>${typeBadge}</td><td><strong>${tx.bookTitle}</strong></td></tr>`;
+      });
+
+      html += '</tbody></table></div>';
+      activityContainer.innerHTML = html;
+    }
+
+    // Display featured books
+    function displayFeaturedBooks() {
+      const books = getAllBooks();
+      const featuredContainer = document.getElementById('featuredBooks');
+
+      if (books.length === 0) {
+        featuredContainer.innerHTML = '<p style="color: #999; grid-column: 1/-1;">No books in the library yet.</p>';
+        return;
+      }
+
+      const featured = books.slice(-4).reverse();
+      let html = '';
+
+      featured.forEach(book => {
+        html += `
+          <div class="book-card">
+            <div class="book-card-img">📕</div>
+            <div class="book-card-content">
+              <h3>${book.title}</h3>
+              <p><strong>${book.author}</strong></p>
+              <p>Genre: ${book.genre}</p>
+              <p><span style="color: ${book.available > 0 ? '#27ae60' : '#e74c3c'}; font-weight: 600;">
+                ${book.available > 0 ? 'Available' : 'Not Available'}</span>
+              </p>
+              <div class="book-card-footer">
+                <a href="book-details.html?id=${book.id}" class="btn btn-small btn-primary">View Details</a>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      featuredContainer.innerHTML = html;
+    }
+
+    // Initialize dashboard
+    displayWelcome();
+    displayStatistics();
+    displayRecentActivity();
+    displayFeaturedBooks();
+  </script>
+</body>
+</html>

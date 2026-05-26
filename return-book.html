@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Return Book - Library Management System</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav>
+    <ul>
+      <li class="logo">📚 Library Management</li>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="catalog.html">Catalog</a></li>
+      <li><a href="issue-book.html">Issue Book</a></li>
+      <li><a href="return-book.html">Return Book</a></li>
+      <li><a href="add-book.html">Add Book</a></li>
+      <li><a href="profile.html">Profile</a></li>
+      <li style="margin-left: auto;">
+        <a href="#" onclick="handleLogout(event)" style="color: #e74c3c;">Logout</a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>Return Book</h1>
+      <p>Return a borrowed book to the library</p>
+    </div>
+
+    <!-- Borrowed Books List -->
+    <div class="card">
+      <h2>Your Borrowed Books</h2>
+      <div id="borrowedBooksList" style="margin-top: 1rem;">
+        <!-- Borrowed books will be populated by JavaScript -->
+      </div>
+    </div>
+
+    <!-- Return History -->
+    <div class="card" style="margin-top: 2rem;">
+      <h2>Recent Returns</h2>
+      <div id="returnHistory" style="margin-top: 1rem;">
+        <!-- Return history will be populated by JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 Library Management System. All rights reserved.</p>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/auth.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    // Check authentication
+    window.addEventListener('DOMContentLoaded', function() {
+      if (!isUserLoggedIn()) {
+        window.location.href = 'login.html';
+        return;
+      }
+      loadBorrowedBooks();
+      loadReturnHistory();
+    });
+
+    // Handle logout
+    function handleLogout(event) {
+      event.preventDefault();
+      if (confirm('Are you sure you want to logout?')) {
+        logoutUser();
+        showNotification('Logged out successfully!', 'success');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1000);
+      }
+    }
+
+    // Load borrowed books
+    function loadBorrowedBooks() {
+      const user = getCurrentUser();
+      const list = document.getElementById('borrowedBooksList');
+
+      if (!user || !user.borrowedBooks || user.borrowedBooks.length === 0) {
+        list.innerHTML = '<p style="color: #999;">You have no borrowed books</p>';
+        return;
+      }
+
+      let html = '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">';
+      user.borrowedBooks.forEach(bookId => {
+        const book = getBookById(bookId);
+        if (book) {
+          html += `
+            <div class="book-card">
+              <h3>${book.title}</h3>
+              <p><strong>Author:</strong> ${book.author}</p>
+              <p><strong>Genre:</strong> ${book.genre}</p>
+              <p><strong>ISBN:</strong> ${book.isbn}</p>
+              <button onclick="returnBookAction(${book.id})" class="btn btn-success" style="margin-top: 0.5rem;">Return Book</button>
+            </div>
+          `;
+        }
+      });
+      html += '</div>';
+      list.innerHTML = html;
+    }
+
+    // Load return history
+    function loadReturnHistory() {
+      const transactions = getTransactions();
+      const user = getCurrentUser();
+      const history = document.getElementById('returnHistory');
+
+      const returnTx = transactions.filter(tx => tx.type === 'return' && tx.userId === user.id).slice(-5).reverse();
+
+      if (returnTx.length === 0) {
+        history.innerHTML = '<p style="color: #999;">No recent returns</p>';
+        return;
+      }
+
+      let html = '<table><thead><tr><th>Date</th><th>Book</th></tr></thead><tbody>';
+      returnTx.forEach(tx => {
+        html += `<tr><td>${tx.date}</td><td>${tx.bookTitle}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      history.innerHTML = html;
+    }
+
+    // Handle return book
+    function returnBookAction(bookId) {
+      if (confirm('Are you sure you want to return this book?')) {
+        if (returnBook(bookId)) {
+          showNotification('Book returned successfully!', 'success');
+          loadBorrowedBooks();
+          loadReturnHistory();
+        } else {
+          showNotification('Failed to return book. Please try again.', 'error');
+        }
+      }
+    }
+  </script>
+</body>
+</html>
